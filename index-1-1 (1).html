@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manif Motorsport — MRS Championship</title>
+
+  <!-- ===== FONTS ===== -->
+  <!-- Rajdhani : condensé, techno, parfait pour le racing -->
+  <!-- Bebas Neue : impact, grands titres -->
+  <!-- JetBrains Mono : données techniques, classements -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =============================================
+       VARIABLES & RESET
+    ============================================= */
+    :root {
+      --noir:     #080808;
+      --noir-2:   #111111;
+      --noir-3:   #1a1a1a;
+      --blanc:    #f0ece4;          /* blanc chaud — évoque les combinaisons de pilote */
+      --rouge:    #d4000f;
+      --rouge-vif:#ff1a27;
+      --rouge-glow: rgba(212,0,15,.45);
+      --gris:     #2e2e2e;
+      --gris-clair:#888;
+      --or:       #c9a84c;          /* accent podium */
+
+      --font-titre: 'Bebas Neue', sans-serif;
+      --font-corps:  'Rajdhani', sans-serif;
+      --font-data:   'JetBrains Mono', monospace;
+
+      --transition: .35s cubic-bezier(.4,0,.2,1);
+      --radius: 2px;                /* angles rasés — look racing */
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--noir);
+      color: var(--blanc);
+      font-family: var(--font-corps);
+      font-size: 18px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* Curseur personnalisé */
+    body { cursor: none; }
+    #cursor {
+      position: fixed;
+      width: 14px; height: 14px;
+      border: 2px solid var(--rouge-vif);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: width .2s, height .2s, background .2s;
+      mix-blend-mode: difference;
+    }
+    #cursor.hover {
+      width: 36px; height: 36px;
+      background: rgba(255,26,39,.12);
+    }
+
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Titres */
+    h1,h2,h3,h4 { font-family: var(--font-titre); letter-spacing: .04em; line-height: 1; }
+
+    /* =============================================
+       SCROLLBAR
+    ============================================= */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--noir-2); }
+    ::-webkit-scrollbar-thumb { background: var(--rouge); }
+
+    /* =============================================
+       UTILITAIRES
+    ============================================= */
+    .tag {
+      display: inline-block;
+      font-family: var(--font-data);
+      font-size: .65rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--rouge-vif);
+      padding: 3px 10px;
+      border: 1px solid var(--rouge);
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: clamp(3rem, 8vw, 7rem);
+      line-height: .9;
+      position: relative;
+    }
+    .section-title span { color: var(--rouge-vif); }
+
+    /* Ligne décorative */
+    .deco-line {
+      display: block;
+      width: 60px; height: 3px;
+      background: var(--rouge);
+      margin: 1.5rem 0;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* =============================================
+       BRUIT DE FOND (grain texture)
+    ============================================= */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9998;
+      opacity: .45;
+    }
+
+    /* =============================================
+       NAVIGATION
+    ============================================= */
+    #nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 1.2rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background var(--transition), padding var(--transition);
+    }
+    #nav.scrolled {
+      background: rgba(8,8,8,.92);
+      backdrop-filter: blur(12px);
+      padding: .8rem 2rem;
+      border-bottom: 1px solid rgba(212,0,15,.25);
+    }
+
+    .nav-logo {
+      font-family: var(--font-titre);
+      font-size: 1.6rem;
+      letter-spacing: .12em;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .nav-logo .dot { color: var(--rouge-vif); }
+
+    .nav-links {
+      display: flex; gap: 2.5rem;
+      list-style: none;
+      font-family: var(--font-data);
+      font-size: .75rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    .nav-links a {
+      position: relative;
+      padding-bottom: 4px;
+      color: var(--gris-clair);
+      transition: color var(--transition);
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--rouge-vif);
+      transition: width var(--transition);
+    }
+    .nav-links a:hover { color: var(--blanc); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      font-family: var(--font-data);
+      font-size: .72rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      padding: .6rem 1.4rem;
+      border: 1px solid var(--rouge);
+      color: var(--rouge-vif);
+      background: transparent;
+      transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+      cursor: none;
+    }
+    .nav-cta:hover {
+      background: var(--rouge);
+      color: #fff;
+      box-shadow: 0 0 24px var(--rouge-glow);
+    }
+
+    /* Burger mobile */
+    .burger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: none; background: none; border: none; padding: 4px;
+    }
+    .burger span {
+      display: block; width: 26px; height: 2px;
+      background: var(--blanc);
+      transition: var(--transition);
+    }
+
+    /* =============================================
+       HERO
+    ============================================= */
+    #hero {
+      position: relative;
+      height: 100vh; min-height: 600px;
+      display: flex; align-items: center;
+      overflow: hidden;
+    }
+
+    /* Grille de fond façon circuit */
+    #hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0, rgba(255,255,255,.025) 1px, transparent 1px, transparent 80px),
+        repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0, rgba(255,255,255,.025) 1px, transparent 1px, transparent 80px);
+    }
+
+    /* Lueur rouge en bas */
+    #hero::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; left: 50%; transform: translateX(-50%);
+      width: 60%; height: 200px;
+      background: radial-gradient(ellipse at center, var(--rouge-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Bande diagonale décorative */
+    .hero-diagonal {
+      position: absolute;
+      top: 0; right: 0;
+      width: 42%;
+      height: 100%;
+      background: linear-gradient(135deg, transparent 50%, rgba(212,0,15,.07) 50%);
+      pointer-events: none;
+    }
+
+    /* Ligne verticale rouge */
+    .hero-vline {
+      position: absolute;
+      left: 50%; top: 15%; bottom: 15%;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--rouge), transparent);
+      opacity: .4;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 2rem;
+      max-width: 1260px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-data);
+      font-size: .75rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--rouge-vif);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp .8s .3s forwards;
+    }
+
+    .hero-title {
+      font-family: var(--font-titre);
+      font-size: clamp(5rem, 14vw, 13rem);
+      line-height: .85;
+      opacity: 0;
+      animation: fadeUp .9s .5s forwards;
+    }
+    .hero-title .outline {
+      -webkit-text-stroke: 2px rgba(240,236,228,.3);
+      color: transparent;
+    }
+    .hero-title .rouge { color: var(--rouge-vif); }
+
+    .hero-sub {
+      margin-top: 1.5rem;
+      font-size: 1.1rem;
+      color: var(--gris-clair);
+      max-width: 480px;
+      opacity: 0;
+      animation: fadeUp .8s .75s forwards;
+    }
+
+    .hero-actions {
+      margin-top: 3rem;
+      display: flex; gap: 1.2rem; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp .8s .95s forwards;
+    }
+
+    .btn-primary {
+      font-family: var(--font-data);
+      font-size: .8rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      padding: 1rem 2.2rem;
+      background: var(--rouge);
+      color: #fff;
+      border: 1px solid var(--rouge);
+      transition: background var(--transition), box-shadow var(--transition), transform var(--transition);
+      cursor: none;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+    .btn-primary:hover {
+      background: var(--rouge-vif);
+      box-shadow: 0 0 30px var(--rouge-glow);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      font-family: var(--font-data);
+      font-size: .8rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      padding: 1rem 2.2rem;
+      background: transparent;
+      color: var(--blanc);
+      border: 1px solid rgba(240,236,228,.25);
+      transition: border-color var(--transition), color var(--transition);
+      cursor: none;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+    .btn-ghost:hover {
+      border-color: var(--rouge-vif);
+      color: var(--rouge-vif);
+    }
+
+    /* Compteur de vitesse décoratif */
+    .hero-stat-bar {
+      position: absolute;
+      bottom: 3rem; right: 2rem;
+      display: flex; gap: 3rem;
+      opacity: 0;
+      animation: fadeUp .8s 1.2s forwards;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat-num {
+      font-family: var(--font-titre);
+      font-size: 2.8rem;
+      color: var(--blanc);
+      display: block;
+    }
+    .hero-stat-num span { color: var(--rouge-vif); }
+    .hero-stat-label {
+      font-family: var(--font-data);
+      font-size: .6rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gris-clair);
+    }
+
+    /* Scroll indicator */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      font-family: var(--font-data);
+      font-size: .6rem;
+      letter-spacing: .2em;
+      color: var(--gris-clair);
+      animation: bounce 2s infinite;
+    }
+    .scroll-hint::after {
+      content: '';
+      display: block;
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, var(--rouge-vif), transparent);
+    }
+
+    /* =============================================
+       SECTION : PRÉSENTATION
+    ============================================= */
+    #about {
+      padding: 8rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+    #about::before {
+      content: 'MOTORSPORT';
+      position: absolute;
+      font-family: var(--font-titre);
+      font-size: 18vw;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,.03);
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .about-text h2 { font-size: clamp(3rem, 6vw, 5.5rem); }
+
+    .about-features {
+      margin-top: 2.5rem;
+      display: flex; flex-direction: column; gap: 1.2rem;
+    }
+    .feature-item {
+      display: flex; align-items: flex-start; gap: 1rem;
+      padding: 1.2rem;
+      border: 1px solid rgba(255,255,255,.06);
+      background: rgba(255,255,255,.02);
+      transition: border-color var(--transition), background var(--transition);
+      cursor: none;
+    }
+    .feature-item:hover {
+      border-color: rgba(212,0,15,.4);
+      background: rgba(212,0,15,.04);
+    }
+    .feature-icon {
+      font-size: 1.5rem;
+      min-width: 2rem;
+      color: var(--rouge-vif);
+    }
+    .feature-item h4 {
+      font-family: var(--font-corps);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      margin-bottom: .25rem;
+    }
+    .feature-item p {
+      font-size: .95rem;
+      color: var(--gris-clair);
+    }
+
+    /* Carte visuelle (côté droit) */
+    .about-visual {
+      position: relative;
+      height: 480px;
+    }
+    .about-card {
+      position: absolute;
+      background: var(--noir-3);
+      border: 1px solid rgba(255,255,255,.08);
+      padding: 2rem;
+      transition: transform var(--transition);
+    }
+    .about-card:nth-child(1) {
+      top: 0; right: 0;
+      width: 85%;
+      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+    }
+    .about-card:nth-child(2) {
+      bottom: 0; left: 0;
+      width: 75%;
+      border-top: 3px solid var(--rouge);
+    }
+    .about-card:hover { transform: translateY(-4px); }
+
+    .about-card-label {
+      font-family: var(--font-data);
+      font-size: .62rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--rouge-vif);
+      margin-bottom: .8rem;
+    }
+    .about-card-num {
+      font-family: var(--font-titre);
+      font-size: 4rem;
+      line-height: 1;
+    }
+    .about-card-desc { font-size: .9rem; color: var(--gris-clair); margin-top: .5rem; }
+
+    /* =============================================
+       SECTION : MRS CHAMPIONSHIP
+    ============================================= */
+    #championship {
+      padding: 8rem 0;
+      background: var(--noir-2);
+      border-top: 1px solid rgba(255,255,255,.05);
+      border-bottom: 1px solid rgba(255,255,255,.05);
+      overflow: hidden;
+    }
+
+    /* Bande rouge diagonale */
+    .champ-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      margin-bottom: 5rem;
+      align-items: end;
+    }
+    .champ-right { color: var(--gris-clair); }
+
+    /* Format cards */
+    .format-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+    .format-card {
+      background: var(--noir-3);
+      border: 1px solid rgba(255,255,255,.06);
+      padding: 2rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition);
+      cursor: none;
+    }
+    .format-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--rouge);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+    }
+    .format-card:hover { transform: translateY(-6px); }
+    .format-card:hover::before { transform: scaleX(1); }
+
+    .format-num {
+      font-family: var(--font-titre);
+      font-size: 4rem;
+      color: rgba(255,255,255,.06);
+      line-height: 1;
+      position: absolute;
+      top: 1rem; right: 1rem;
+    }
+    .format-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+    .format-card h3 {
+      font-family: var(--font-corps);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      font-size: 1rem;
+      margin-bottom: .6rem;
+    }
+    .format-card p { font-size: .9rem; color: var(--gris-clair); }
+
+    /* =============================================
+       TICKER (bande déroulante de circuits)
+    ============================================= */
+    .ticker-wrap {
+      overflow: hidden;
+      padding: 1.2rem 0;
+      background: var(--rouge);
+      border-top: 1px solid rgba(255,255,255,.1);
+    }
+    .ticker-inner {
+      display: flex;
+      gap: 4rem;
+      width: max-content;
+      animation: ticker 22s linear infinite;
+    }
+    .ticker-item {
+      font-family: var(--font-titre);
+      font-size: 1.2rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: rgba(255,255,255,.85);
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .ticker-dot { color: rgba(255,255,255,.35); font-size: .8rem; }
+
+    /* =============================================
+       SECTION : CALENDRIER
+    ============================================= */
+    #calendar {
+      padding: 8rem 0;
+      overflow: hidden;
+    }
+
+    .calendar-list {
+      margin-top: 3.5rem;
+      display: flex; flex-direction: column; gap: 1px;
+    }
+
+    .race-item {
+      display: grid;
+      grid-template-columns: 80px 1fr auto auto;
+      align-items: center;
+      gap: 2rem;
+      padding: 1.8rem 2rem;
+      background: rgba(255,255,255,.02);
+      border-left: 3px solid transparent;
+      transition: background var(--transition), border-color var(--transition);
+      cursor: none;
+    }
+    .race-item:hover {
+      background: rgba(212,0,15,.06);
+      border-left-color: var(--rouge-vif);
+    }
+    .race-item.next {
+      background: rgba(212,0,15,.07);
+      border-left-color: var(--rouge-vif);
+    }
+
+    .race-rd {
+      font-family: var(--font-titre);
+      font-size: 2.2rem;
+      color: rgba(255,255,255,.12);
+      line-height: 1;
+    }
+    .race-item.next .race-rd { color: var(--rouge); }
+
+    .race-name {
+      font-family: var(--font-corps);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: 1.1rem;
+    }
+    .race-circuit {
+      font-family: var(--font-data);
+      font-size: .72rem;
+      color: var(--gris-clair);
+      letter-spacing: .1em;
+      margin-top: 3px;
+    }
+
+    .race-date {
+      font-family: var(--font-data);
+      font-size: .8rem;
+      letter-spacing: .08em;
+      color: var(--gris-clair);
+      text-align: right;
+    }
+
+    .race-badge {
+      font-family: var(--font-data);
+      font-size: .6rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: var(--radius);
+    }
+    .badge-next { background: var(--rouge); color: #fff; }
+    .badge-tbd  { background: rgba(255,255,255,.08); color: var(--gris-clair); }
+    .badge-done { background: rgba(255,255,255,.04); color: rgba(255,255,255,.3); }
+
+    /* =============================================
+       SECTION : CLASSEMENT
+    ============================================= */
+    #standings {
+      padding: 8rem 0;
+      background: var(--noir-2);
+    }
+
+    .standings-wrap {
+      margin-top: 3.5rem;
+      overflow-x: auto;
+    }
+
+    .standings-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-corps);
+    }
+    .standings-table th {
+      font-family: var(--font-data);
+      font-size: .65rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--rouge-vif);
+      padding: .8rem 1.2rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(212,0,15,.3);
+    }
+    .standings-table td {
+      padding: 1.1rem 1.2rem;
+      font-size: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      transition: background var(--transition);
+    }
+    .standings-table tr:hover td { background: rgba(255,255,255,.025); }
+
+    /* Positions podium */
+    .pos {
+      font-family: var(--font-titre);
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+    .pos-1 { color: var(--or); }
+    .pos-2 { color: #ccc; }
+    .pos-3 { color: #cd7f32; }
+
+    .driver-name {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .driver-num {
+      font-family: var(--font-data);
+      font-size: .75rem;
+      color: var(--gris-clair);
+    }
+
+    .pts {
+      font-family: var(--font-titre);
+      font-size: 1.8rem;
+    }
+    .pts-bar {
+      height: 3px;
+      background: rgba(255,255,255,.08);
+      margin-top: 4px;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .pts-fill {
+      height: 100%;
+      background: var(--rouge);
+      transition: width 1.5s cubic-bezier(.4,0,.2,1);
+    }
+
+    .team-tag {
+      font-family: var(--font-data);
+      font-size: .62rem;
+      letter-spacing: .15em;
+      color: var(--gris-clair);
+      text-transform: uppercase;
+    }
+
+    /* =============================================
+       SECTION : PILOTES
+    ============================================= */
+    #drivers {
+      padding: 8rem 0;
+    }
+
+    .drivers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+
+    .driver-card {
+      background: var(--noir-3);
+      border: 1px solid rgba(255,255,255,.06);
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition), border-color var(--transition);
+      cursor: none;
+    }
+    .driver-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(212,0,15,.4);
+    }
+    .driver-card::before {
+      content: attr(data-num);
+      position: absolute;
+      top: -1rem; right: 1rem;
+      font-family: var(--font-titre);
+      font-size: 6rem;
+      color: rgba(255,255,255,.04);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .driver-avatar {
+      height: 160px;
+      background: linear-gradient(135deg, var(--gris) 0%, var(--noir-2) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem;
+      border-bottom: 2px solid var(--rouge);
+      position: relative;
+      overflow: hidden;
+    }
+    .driver-avatar::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, transparent 60%, rgba(8,8,8,.6));
+    }
+
+    .driver-info { padding: 1.2rem; }
+    .driver-info .driver-name { font-size: 1.1rem; display: block; margin-bottom: 2px; }
+    .driver-info .driver-num { display: block; margin-bottom: .8rem; }
+    .driver-flag { font-size: 1.2rem; }
+
+    .driver-stats {
+      display: flex; gap: 1rem;
+      margin-top: .8rem;
+      padding-top: .8rem;
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+    .dstat { flex: 1; text-align: center; }
+    .dstat-val {
+      font-family: var(--font-titre);
+      font-size: 1.4rem;
+      display: block;
+    }
+    .dstat-lbl {
+      font-family: var(--font-data);
+      font-size: .55rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--gris-clair);
+    }
+
+    /* =============================================
+       SECTION : LIVE / DIFFUSION
+    ============================================= */
+    #live {
+      padding: 8rem 0;
+      background: var(--noir-2);
+      position: relative;
+      overflow: hidden;
+    }
+    #live::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 50%, rgba(212,0,15,.08) 0%, transparent 60%);
+    }
+
+    .live-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .live-screen {
+      aspect-ratio: 16/9;
+      background: var(--noir-3);
+      border: 1px solid rgba(255,255,255,.08);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .live-screen::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,.015) 0, rgba(255,255,255,.015) 1px, transparent 1px, transparent 4px);
+    }
+    .live-icon { font-size: 3rem; }
+    .live-badge {
+      display: flex; align-items: center; gap: .5rem;
+      font-family: var(--font-data);
+      font-size: .7rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    .live-dot {
+      width: 8px; height: 8px;
+      background: var(--rouge-vif);
+      border-radius: 50%;
+      animation: blink 1.2s infinite;
+    }
+    .live-text { color: var(--blanc); }
+
+    .live-info h2 { font-size: clamp(2.5rem, 5vw, 4.5rem); }
+    .live-info p {
+      margin-top: 1.2rem;
+      color: var(--gris-clair);
+    }
+    .live-channels {
+      display: flex; flex-direction: column; gap: .8rem;
+      margin-top: 2rem;
+    }
+    .channel {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1rem 1.2rem;
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.06);
+      transition: background var(--transition);
+      cursor: none;
+    }
+    .channel:hover { background: rgba(212,0,15,.06); }
+    .channel-icon { font-size: 1.4rem; }
+    .channel-name {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: .95rem;
+    }
+    .channel-sub { font-size: .8rem; color: var(--gris-clair); }
+    .channel-arrow { margin-left: auto; color: var(--rouge-vif); }
+
+    /* =============================================
+       SECTION : REJOINDRE
+    ============================================= */
+    #join {
+      padding: 10rem 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #join::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 50%, rgba(212,0,15,.12) 0%, transparent 65%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.02) 0, rgba(255,255,255,.02) 1px, transparent 1px, transparent 80px);
+    }
+
+    .join-content { position: relative; z-index: 1; }
+    .join-content h2 { font-size: clamp(3.5rem, 9vw, 8rem); }
+    .join-content p {
+      max-width: 560px; margin: 1.5rem auto 3rem;
+      color: var(--gris-clair); font-size: 1.1rem;
+    }
+    .join-actions { display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap; }
+
+    /* Discord button spécial */
+    .btn-discord {
+      font-family: var(--font-data);
+      font-size: .8rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      padding: 1rem 2.2rem;
+      background: #5865F2;
+      color: #fff;
+      border: 1px solid #5865F2;
+      display: flex; align-items: center; gap: .8rem;
+      transition: filter var(--transition), transform var(--transition), box-shadow var(--transition);
+      cursor: none;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+    .btn-discord:hover {
+      filter: brightness(1.15);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(88,101,242,.4);
+    }
+
+    /* =============================================
+       FOOTER
+    ============================================= */
+    footer {
+      padding: 4rem 0 2rem;
+      border-top: 1px solid rgba(255,255,255,.07);
+    }
+    .footer-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+    .footer-brand { font-family: var(--font-titre); font-size: 2rem; }
+    .footer-brand p {
+      font-family: var(--font-corps);
+      font-size: .9rem;
+      color: var(--gris-clair);
+      margin-top: .8rem;
+      font-weight: 400;
+    }
+    .footer-col h5 {
+      font-family: var(--font-data);
+      font-size: .65rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--rouge-vif);
+      margin-bottom: 1.2rem;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .6rem; }
+    .footer-col a {
+      font-size: .95rem;
+      color: var(--gris-clair);
+      transition: color var(--transition);
+    }
+    .footer-col a:hover { color: var(--blanc); }
+
+    .footer-bottom {
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,.05);
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-data);
+      font-size: .65rem;
+      letter-spacing: .1em;
+      color: rgba(255,255,255,.2);
+    }
+
+    /* =============================================
+       ANIMATIONS
+    ============================================= */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50%      { transform: translateX(-50%) translateY(8px); }
+    }
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50%      { opacity: .3; }
+    }
+    @keyframes revealLeft {
+      from { transform: translateX(-40px); opacity: 0; }
+      to   { transform: translateX(0);    opacity: 1; }
+    }
+
+    /* =============================================
+       SCROLL REVEAL (ajouté via JS)
+    ============================================= */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+    .reveal-delay-4 { transition-delay: .4s; }
+
+    /* =============================================
+       MOBILE
+    ============================================= */
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .burger { display: flex; }
+
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        inset: 0; top: 60px;
+        background: var(--noir-2);
+        align-items: center;
+        justify-content: center;
+        gap: 2.5rem;
+        font-size: 1rem;
+        z-index: 999;
+      }
+
+      .about-grid,
+      .champ-header,
+      .live-grid,
+      .footer-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+
+      .about-visual { height: 280px; }
+
+      .format-grid { grid-template-columns: 1fr; }
+
+      .race-item {
+        grid-template-columns: 50px 1fr;
+        gap: 1rem;
+      }
+      .race-date, .race-badge { display: none; }
+
+      .hero-stat-bar { display: none; }
+
+      .footer-inner { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 580px) {
+      .drivers-grid { grid-template-columns: 1fr 1fr; }
+      .footer-inner { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== CURSEUR CUSTOM ===== -->
+  <div id="cursor"></div>
+
+  <!-- =============================================
+       NAVIGATION
+  ============================================= -->
+  <nav id="nav">
+    <div class="nav-logo">
+      <span>MANIF</span><span class="dot">●</span><span>MOTORSPORT</span>
+    </div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#about">Le Serveur</a></li>
+      <li><a href="#championship">MRS</a></li>
+      <li><a href="#reglement">Règlement</a></li>
+      <li><a href="#calendar">Calendrier</a></li>
+      <li><a href="#standings">Classement</a></li>
+      <li><a href="#drivers">Pilotes</a></li>
+      <li><a href="#live">Live</a></li>
+    </ul>
+    <a href="#join" class="nav-cta">Rejoindre</a>
+    <button class="burger" id="burger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- =============================================
+       HERO
+  ============================================= -->
+  <section id="hero">
+    <div class="hero-diagonal"></div>
+    <div class="hero-vline"></div>
+
+    <div class="hero-content container">
+      <p class="hero-eyebrow">Gran Turismo 7 · E-Sport · Saison 2025</p>
+      <h1 class="hero-title">
+        MANIF<br>
+        <span class="outline">MOTOR</span><br>
+        <span class="rouge">SPORT</span>
+      </h1>
+      <p class="hero-sub">Communauté compétitive, ambiance soudée. Rejoins la Manif Racing Series et prouve ta valeur sur les plus grands circuits.</p>
+      <div class="hero-actions">
+        <a href="#join" class="btn-primary">Rejoindre le serveur</a>
+        <a href="#championship" class="btn-ghost">Découvrir la MRS →</a>
+      </div>
+    </div>
+
+    <!-- Stats rapides -->
+    <div class="hero-stat-bar container">
+      <div class="hero-stat">
+        <span class="hero-stat-num">78<span>+</span></span>
+        <span class="hero-stat-label">Membres Discord</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">8</span>
+        <span class="hero-stat-label">Courses / saison</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">1<span>re</span></span>
+        <span class="hero-stat-label">Saison en cours</span>
+      </div>
+    </div>
+
+    <div class="scroll-hint">SCROLL</div>
+  </section>
+
+  <!-- =============================================
+       TICKER
+  ============================================= -->
+  <div class="ticker-wrap" aria-hidden="true">
+    <div class="ticker-inner">
+      <!-- Dupliqué pour boucle infinie -->
+      <span class="ticker-item">Fuji Speedway <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">Suzuka Circuit <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">Spa-Francorchamps <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">Circuit de la Sarthe <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">Nürburgring GP <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">Monza <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">Brands Hatch <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">Autopolis <span class="ticker-dot">◆</span></span>
+      <!-- Copie pour boucle -->
+      <span class="ticker-item">Fuji Speedway <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">Suzuka Circuit <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">Spa-Francorchamps <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">Circuit de la Sarthe <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">Nürburgring GP <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">Monza <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">Brands Hatch <span class="ticker-dot">◆</span></span>
+      <span class="ticker-item">Autopolis <span class="ticker-dot">◆</span></span>
+    </div>
+  </div>
+
+  <!-- =============================================
+       ABOUT
+  ============================================= -->
+  <section id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <span class="tag">Le Serveur Discord</span>
+          <h2 class="section-title">MANIF<br><span>MOTOR</span><br>SPORT</h2>
+          <span class="deco-line"></span>
+          <p style="color:var(--gris-clair)">
+            Née de la passion pour Gran Turismo 7, Manif Motorsport est une communauté francophone qui réunit des pilotes de tous horizons autour d'un même objectif : vivre l'e-sport automobile à son niveau le plus intense.
+          </p>
+          <div class="about-features">
+            <div class="feature-item reveal reveal-delay-1">
+              <span class="feature-icon">🏎️</span>
+              <div>
+                <h4>Événements réguliers</h4>
+                <p>Courses hebdomadaires, time attacks, championnats officiels et events spéciaux tout au long de l'année.</p>
+              </div>
+            </div>
+            <div class="feature-item reveal reveal-delay-2">
+              <span class="feature-icon">🤝</span>
+              <div>
+                <h4>Ambiance & Respect</h4>
+                <p>Un paddock virtuel convivial où la compétition s'arrête à la ligne d'arrivée. Fair-play obligatoire.</p>
+              </div>
+            </div>
+            <div class="feature-item reveal reveal-delay-3">
+              <span class="feature-icon">📡</span>
+              <div>
+                <h4>Suivi & Stats</h4>
+                <p>Classements en direct, replays, analyses de courses et coaching entre pilotes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cartes stats côté droit -->
+        <div class="about-visual reveal">
+          <div class="about-card">
+            <p class="about-card-label">Saisons disputées</p>
+            <span class="about-card-num">01</span>
+            <p class="about-card-desc">Premier championnat en cours — la Manif Racing Series saison 1.</p>
+          </div>
+          <div class="about-card">
+            <p class="about-card-label">Communauté Discord</p>
+            <span class="about-card-num">78<span style="color:var(--rouge-vif)">+</span></span>
+            <p class="about-card-desc">Membres actifs, pilotes passionnés et staff dévoué.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       CHAMPIONSHIP
+  ============================================= -->
+  <section id="championship">
+    <div class="container">
+      <div class="champ-header">
+        <div class="reveal">
+          <span class="tag">Championnat Officiel</span>
+          <h2 class="section-title">MRS<br><span>—</span><br>Manif<br>Racing<br>Series</h2>
+        </div>
+        <div class="champ-right reveal">
+          <p style="font-size:1.1rem; margin-bottom:1.5rem">
+            La MRS impose une règle simple et juste : <strong style="color:var(--blanc)">une seule et même voiture pour tous — la Porsche 911 GT3.</strong> BOP activée. La victoire appartient au pilote, pas à la machine.
+          </p>
+          <p>
+            5 minutes de qualifications pour décrocher ta place sur la grille, puis 15 tours de course en GT3 pur. Un format accessible aux nouveaux pilotes, exigeant pour les meilleurs.
+          </p>
+          <div style="margin-top:2rem; display:flex; gap:2rem; flex-wrap:wrap;">
+            <div>
+              <span style="font-family:var(--font-titre);font-size:2.5rem;color:var(--rouge-vif);">5 MIN</span><br>
+              <span style="font-family:var(--font-data);font-size:.65rem;letter-spacing:.15em;color:var(--gris-clair);text-transform:uppercase;">Qualifications</span>
+            </div>
+            <div>
+              <span style="font-family:var(--font-titre);font-size:2.5rem;color:var(--rouge-vif);">15 TOURS</span><br>
+              <span style="font-family:var(--font-data);font-size:.65rem;letter-spacing:.15em;color:var(--gris-clair);text-transform:uppercase;">Course</span>
+            </div>
+            <div>
+              <span style="font-family:var(--font-titre);font-size:2.5rem;color:var(--rouge-vif);">BOP ON</span><br>
+              <span style="font-family:var(--font-data);font-size:.65rem;letter-spacing:.15em;color:var(--gris-clair);text-transform:uppercase;">Balance of perf.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Format en 3 cartes -->
+      <div class="format-grid">
+        <div class="format-card reveal reveal-delay-1">
+          <span class="format-num">01</span>
+          <div class="format-icon">⏱️</div>
+          <h3>Qualifications</h3>
+          <p>5 minutes chrono. Chaque pilote réalise son meilleur tour pour établir la grille de départ. La pole position se mérite.</p>
+        </div>
+        <div class="format-card reveal reveal-delay-2">
+          <span class="format-num">02</span>
+          <div class="format-icon">🚦</div>
+          <h3>La Course</h3>
+          <p>15 tours en Porsche 911 GT3, BOP activée. Départ propre obligatoire. Défense autorisée, contacts volontaires interdits.</p>
+        </div>
+        <div class="format-card reveal reveal-delay-3">
+          <span class="format-num">03</span>
+          <div class="format-icon">🏆</div>
+          <h3>Championnat</h3>
+          <p>Points cumulés sur toute la saison. Pénalités possibles : +5s, +10s, Stop & Go, DQ. Le fair-play est une règle, pas une option.</p>
+        </div>
+      </div>
+
+      <!-- Règlement détaillé -->
+      <div id="reglement" style="margin-top:5rem;">
+        <span class="tag reveal">Règlement Officiel</span>
+        <h3 class="reveal" style="font-family:var(--font-titre);font-size:clamp(2rem,4vw,3.5rem);margin-bottom:2.5rem;">RÈGLES <span style="color:var(--rouge-vif)">EN PISTE</span></h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem;">
+
+          <div class="format-card reveal reveal-delay-1">
+            <div class="format-icon">🚦</div>
+            <h3>Départ de course</h3>
+            <p>Départ propre obligatoire. Freinage ou blocage volontaire pour provoquer un accident : interdit. Respect strict de la grille.</p>
+          </div>
+
+          <div class="format-card reveal reveal-delay-2">
+            <div class="format-icon">🤝</div>
+            <h3>Conduite générale</h3>
+            <p>Respect obligatoire entre pilotes. Contacts volontaires interdits. Défense autorisée mais propre. Zigzag abusif interdit.</p>
+          </div>
+
+          <div class="format-card reveal reveal-delay-3">
+            <div class="format-icon">🏁</div>
+            <h3>Dépassements</h3>
+            <p>Uniquement si l'espace est clair. Interdit de forcer un passage ou de couper un virage pour gagner une position.</p>
+          </div>
+
+          <div class="format-card reveal reveal-delay-1">
+            <div class="format-icon">🛑</div>
+            <h3>Sorties de piste</h3>
+            <p>Retour en toute sécurité. Avantage gagné hors piste = position à rendre obligatoirement. Aucun rejoin dangereux.</p>
+          </div>
+
+          <div class="format-card reveal reveal-delay-2">
+            <div class="format-icon">⚙️</div>
+            <h3>Aides à la conduite</h3>
+            <p>ABS autorisé. Traction control selon règles du serveur. Ligne de trajectoire optionnelle. Freinage auto : déconseillé.</p>
+          </div>
+
+          <div class="format-card reveal reveal-delay-3">
+            <div class="format-icon">🚨</div>
+            <h3>Pénalités</h3>
+            <p>Avertissement · +5s · +10s · Stop & Go · Disqualification. Contact volontaire, conduite dangereuse, gain hors piste = sanction directe.</p>
+          </div>
+
+        </div>
+        <div class="reveal" style="margin-top:2rem;padding:1.5rem 2rem;border:1px solid rgba(212,0,15,.3);background:rgba(212,0,15,.04);border-left:4px solid var(--rouge-vif);">
+          <span style="font-family:var(--font-data);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rouge-vif);">Esprit du championnat</span>
+          <p style="margin-top:.6rem;font-size:1rem;color:var(--gris-clair);">Respect avant tout · Conduite propre obligatoire · Priorité au plaisir de course · Pas de toxicité ni de conflits.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       CALENDRIER
+  ============================================= -->
+  <section id="calendar">
+    <div class="container">
+      <span class="tag reveal">Saison 2025</span>
+      <h2 class="section-title reveal">CALEN<span>DRIER</span></h2>
+      <span class="deco-line reveal"></span>
+
+      <div class="calendar-list">
+        <!-- Manche 1 -->
+        <div class="race-item reveal">
+          <span class="race-rd">01</span>
+          <div>
+            <div class="race-name">Fuji Speedway</div>
+            <div class="race-circuit">🇯🇵 Toyota, Japon · 4.563 km</div>
+          </div>
+          <div class="race-date">12 Jan 2025</div>
+          <span class="race-badge badge-done">Terminée</span>
+        </div>
+
+        <!-- Manche 2 -->
+        <div class="race-item reveal">
+          <span class="race-rd">02</span>
+          <div>
+            <div class="race-name">Suzuka Circuit</div>
+            <div class="race-circuit">🇯🇵 Suzuka, Japon · 5.807 km</div>
+          </div>
+          <div class="race-date">26 Jan 2025</div>
+          <span class="race-badge badge-done">Terminée</span>
+        </div>
+
+        <!-- Manche 3 — prochaine course -->
+        <div class="race-item next reveal">
+          <span class="race-rd">03</span>
+          <div>
+            <div class="race-name">Spa-Francorchamps</div>
+            <div class="race-circuit">🇧🇪 Stavelot, Belgique · 7.004 km</div>
+          </div>
+          <div class="race-date">09 Fév 2025</div>
+          <span class="race-badge badge-next">Prochain</span>
+        </div>
+
+        <!-- Manche 4 -->
+        <div class="race-item reveal">
+          <span class="race-rd">04</span>
+          <div>
+            <div class="race-name">Nürburgring GP</div>
+            <div class="race-circuit">🇩🇪 Nürburg, Allemagne · 5.148 km</div>
+          </div>
+          <div class="race-date">23 Fév 2025</div>
+          <span class="race-badge badge-tbd">À venir</span>
+        </div>
+
+        <!-- Manche 5 -->
+        <div class="race-item reveal">
+          <span class="race-rd">05</span>
+          <div>
+            <div class="race-name">Circuit de la Sarthe</div>
+            <div class="race-circuit">🇫🇷 Le Mans, France · 13.626 km</div>
+          </div>
+          <div class="race-date">09 Mar 2025</div>
+          <span class="race-badge badge-tbd">À venir</span>
+        </div>
+
+        <!-- Manche 6 -->
+        <div class="race-item reveal">
+          <span class="race-rd">06</span>
+          <div>
+            <div class="race-name">Brands Hatch GP</div>
+            <div class="race-circuit">🇬🇧 West Kingsdown, UK · 3.916 km</div>
+          </div>
+          <div class="race-date">23 Mar 2025</div>
+          <span class="race-badge badge-tbd">À venir</span>
+        </div>
+
+        <!-- Manche 7 -->
+        <div class="race-item reveal">
+          <span class="race-rd">07</span>
+          <div>
+            <div class="race-name">Monza</div>
+            <div class="race-circuit">🇮🇹 Monza, Italie · 5.793 km</div>
+          </div>
+          <div class="race-date">06 Avr 2025</div>
+          <span class="race-badge badge-tbd">À venir</span>
+        </div>
+
+        <!-- Manche 8 — Finale -->
+        <div class="race-item reveal">
+          <span class="race-rd">08</span>
+          <div>
+            <div class="race-name">Autopolis — Grande Finale</div>
+            <div class="race-circuit">🇯🇵 Hita, Japon · 4.674 km</div>
+          </div>
+          <div class="race-date">20 Avr 2025</div>
+          <span class="race-badge badge-tbd">Finale</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       STANDINGS
+  ============================================= -->
+  <section id="standings">
+    <div class="container">
+      <span class="tag reveal">Saison 2025 · Classement à venir</span>
+      <h2 class="section-title reveal">CLASS<span>EMENT</span></h2>
+      <span class="deco-line reveal"></span>
+
+      <div class="standings-wrap reveal">
+        <table class="standings-table">
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>Pilote</th>
+              <th>Nat.</th>
+              <th>Points</th>
+              <th>Écart</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <tr>
+              <td><span class="pos pos-1">1</span></td>
+              <td>
+                <span class="driver-name">Manif Stricte</span><br>
+                <span class="driver-num">#44 · Fondateur</span>
+              </td>
+              <td>🏎️</td>
+              <td>
+                <span class="pts">—</span>
+                <div class="pts-bar"><div class="pts-fill" style="width:100%"></div></div>
+              </td>
+              <td><span class="team-tag">TBD</span></td>
+            </tr>
+
+            <tr>
+              <td><span class="pos pos-2">2</span></td>
+              <td>
+                <span class="driver-name">Sacha</span><br>
+                <span class="driver-num">#14 · Fondateur</span>
+              </td>
+              <td>🏎️</td>
+              <td>
+                <span class="pts">—</span>
+                <div class="pts-bar"><div class="pts-fill" style="width:80%"></div></div>
+              </td>
+              <td><span class="team-tag">TBD</span></td>
+            </tr>
+
+            <tr>
+              <td><span class="pos pos-3">3</span></td>
+              <td>
+                <span class="driver-name">Lala</span><br>
+                <span class="driver-num">#69 · Pilote</span>
+              </td>
+              <td>🏎️</td>
+              <td>
+                <span class="pts">—</span>
+                <div class="pts-bar"><div class="pts-fill" style="width:65%"></div></div>
+              </td>
+              <td><span class="team-tag">TBD</span></td>
+            </tr>
+
+            <tr>
+              <td><span class="pos">4</span></td>
+              <td>
+                <span class="driver-name">RorGrc</span><br>
+                <span class="driver-num">#52 · Pilote</span>
+              </td>
+              <td>🏎️</td>
+              <td>
+                <span class="pts">—</span>
+                <div class="pts-bar"><div class="pts-fill" style="width:50%"></div></div>
+              </td>
+              <td><span class="team-tag">TBD</span></td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       DRIVERS
+  ============================================= -->
+  <section id="drivers">
+    <div class="container">
+      <span class="tag reveal">Grille 2025</span>
+      <h2 class="section-title reveal">PILO<span>TES</span></h2>
+      <span class="deco-line reveal"></span>
+
+      <div class="drivers-grid">
+
+        <div class="driver-card reveal" data-num="44">
+          <div class="driver-avatar" style="background:linear-gradient(135deg,#1a0a0a 0%,#3a0a0a 100%)">🏎️</div>
+          <div class="driver-info">
+            <span class="driver-name">Manif Stricte</span>
+            <span class="driver-num">#44 · Fondateur</span>
+            <div class="driver-stats">
+              <div class="dstat"><span class="dstat-val" style="color:var(--rouge-vif)">FND</span><span class="dstat-lbl">Statut</span></div>
+              <div class="dstat"><span class="dstat-val">—</span><span class="dstat-lbl">Victoires</span></div>
+              <div class="dstat"><span class="dstat-val">—</span><span class="dstat-lbl">Points</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="driver-card reveal reveal-delay-1" data-num="14">
+          <div class="driver-avatar" style="background:linear-gradient(135deg,#0a0a1a 0%,#0a1a3a 100%)">🏎️</div>
+          <div class="driver-info">
+            <span class="driver-name">Sacha</span>
+            <span class="driver-num">#14 · Fondateur</span>
+            <div class="driver-stats">
+              <div class="dstat"><span class="dstat-val" style="color:var(--rouge-vif)">FND</span><span class="dstat-lbl">Statut</span></div>
+              <div class="dstat"><span class="dstat-val">—</span><span class="dstat-lbl">Victoires</span></div>
+              <div class="dstat"><span class="dstat-val">—</span><span class="dstat-lbl">Points</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="driver-card reveal reveal-delay-2" data-num="69">
+          <div class="driver-avatar" style="background:linear-gradient(135deg,#0a1a0a 0%,#1a3a0a 100%)">🏎️</div>
+          <div class="driver-info">
+            <span class="driver-name">Lala</span>
+            <span class="driver-num">#69 · Pilote</span>
+            <div class="driver-stats">
+              <div class="dstat"><span class="dstat-val">—</span><span class="dstat-lbl">Classement</span></div>
+              <div class="dstat"><span class="dstat-val">—</span><span class="dstat-lbl">Victoires</span></div>
+              <div class="dstat"><span class="dstat-val">—</span><span class="dstat-lbl">Points</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="driver-card reveal reveal-delay-3" data-num="52">
+          <div class="driver-avatar" style="background:linear-gradient(135deg,#1a1a0a 0%,#3a2a0a 100%)">🏎️</div>
+          <div class="driver-info">
+            <span class="driver-name">RorGrc</span>
+            <span class="driver-num">#52 · Pilote</span>
+            <div class="driver-stats">
+              <div class="dstat"><span class="dstat-val">—</span><span class="dstat-lbl">Classement</span></div>
+              <div class="dstat"><span class="dstat-val">—</span><span class="dstat-lbl">Victoires</span></div>
+              <div class="dstat"><span class="dstat-val">—</span><span class="dstat-lbl">Points</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carte "pilote à venir" -->
+        <div class="driver-card reveal reveal-delay-2" data-num="??">
+          <div class="driver-avatar" style="background:linear-gradient(135deg,var(--rouge) 0%, var(--noir-2) 100%)">❓</div>
+          <div class="driver-info">
+            <span class="driver-name" style="color:var(--rouge-vif)">Ton siège t'attend</span>
+            <span class="driver-num">TBD</span>
+            <div class="driver-stats">
+              <div class="dstat"><span class="dstat-val" style="color:var(--rouge-vif)">?</span><span class="dstat-lbl">Classement</span></div>
+              <div class="dstat"><span class="dstat-val" style="color:var(--rouge-vif)">?</span><span class="dstat-lbl">Victoires</span></div>
+              <div class="dstat"><span class="dstat-val" style="color:var(--rouge-vif)">?</span><span class="dstat-lbl">Points</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       LIVE / DIFFUSION
+  ============================================= -->
+  <section id="live">
+    <div class="container">
+      <div class="live-grid">
+        <!-- Écran simulé -->
+        <div class="live-screen reveal">
+          <span class="live-icon">📺</span>
+          <div class="live-badge">
+            <span class="live-dot"></span>
+            <span class="live-text">Prochain live : Spa-Francorchamps · 09 Fév</span>
+          </div>
+        </div>
+
+        <!-- Infos diffusion -->
+        <div class="live-info reveal">
+          <span class="tag">Diffusion</span>
+          <h2>SUIVEZ<br>LA <span style="color:var(--rouge-vif)">MRS</span><br>EN DIRECT</h2>
+          <p>Chaque course est diffusée en direct avec commentaires, graphiques de classement en temps réel et replays disponibles après chaque manche.</p>
+          <div class="live-channels">
+            <div class="channel">
+              <span class="channel-icon">🎮</span>
+              <div>
+                <div class="channel-name">Twitch</div>
+                <div class="channel-sub">Streams live · Q&A pilotes · Behind the scenes</div>
+              </div>
+              <span class="channel-arrow">→</span>
+            </div>
+            <div class="channel">
+              <span class="channel-icon">▶️</span>
+              <div>
+                <div class="channel-name">YouTube · CrokMouu</div>
+                <div class="channel-sub">Replays complets · Highlights · Analyses</div>
+              </div>
+              <a href="https://youtube.com/@crokmouu?si=KDB7yivQgVTPFTr3" target="_blank" rel="noopener" style="margin-left:auto;color:var(--rouge-vif);font-size:.9rem;">→</a>
+            </div>
+            <div class="channel">
+              <span class="channel-icon">💬</span>
+              <div>
+                <div class="channel-name">Discord · Salon Live</div>
+                <div class="channel-sub">Réactions live · Discussions · Résultats</div>
+              </div>
+              <span class="channel-arrow">→</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       JOIN
+  ============================================= -->
+  <section id="join">
+    <div class="join-content container">
+      <span class="tag reveal">Rejoins-nous</span>
+      <h2 class="section-title reveal">PRÊT À<br><span>ROULER</span> ?</h2>
+      <p class="reveal">Le paddock est ouvert. Que tu sois un pilote aguerri ou que tu cherches à progresser, il y a une place pour toi dans la Manif Racing Series. Fair-play, passion et adrénaline garantis.</p>
+      <div class="join-actions reveal">
+        <a href="https://discord.gg/S5AYKg55T" target="_blank" rel="noopener" class="btn-discord">
+          <!-- Icône Discord SVG inline -->
+          <svg width="20" height="20" viewBox="0 0 71 55" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M60.1 4.9A58.5 58.5 0 0045.7 1a40 40 0 00-1.8 3.6 54 54 0 00-16.3 0A40.5 40.5 0 0025.8 1 58.8 58.8 0 0011.3 5C1.6 19.8-1 34.2.3 48.5a59 59 0 0018 9.1 43.2 43.2 0 003.7-6 38.4 38.4 0 01-5.8-2.8l1.4-1.1a41.9 41.9 0 0036 0l1.4 1.1a38.2 38.2 0 01-5.8 2.8 42.8 42.8 0 003.7 6 58.8 58.8 0 0018-9.1C72.2 31.8 68.3 17.5 60.1 4.9zM23.7 39.8c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.4 3.2 6.4 7.2-2.9 7.2-6.4 7.2zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.4 3.2 6.4 7.2-2.8 7.2-6.4 7.2z" fill="white"/>
+          </svg>
+          Rejoindre le Discord
+        </a>
+        <a href="#championship" class="btn-ghost">Voir le règlement MRS</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       FOOTER
+  ============================================= -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          MANIF<br>MOTORSPORT
+          <p>Communauté e-sport Gran Turismo 7.<br>Saison 2025 en cours.</p>
+        </div>
+        <div class="footer-col">
+          <h5>Navigation</h5>
+          <ul>
+            <li><a href="#about">Le Serveur</a></li>
+            <li><a href="#championship">MRS Championship</a></li>
+            <li><a href="#calendar">Calendrier</a></li>
+            <li><a href="#standings">Classement</a></li>
+            <li><a href="#drivers">Pilotes</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Liens</h5>
+          <ul>
+            <li><a href="https://discord.gg/S5AYKg55T" target="_blank" rel="noopener">Discord ↗</a></li>
+            <li><a href="https://youtube.com/@crokmouu?si=KDB7yivQgVTPFTr3" target="_blank" rel="noopener">YouTube ↗</a></li>
+            <li><a href="#join">Rejoindre</a></li>
+            <li><a href="#reglement">Règlement</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Fondateurs</h5>
+          <ul>
+            <li><a href="#drivers">Manif Stricte · #44</a></li>
+            <li><a href="#drivers">CRS</a></li>
+            <li><a href="#drivers">Sacha · #14</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2025 Manif Motorsport · Tous droits réservés</span>
+        <span>Gran Turismo 7 · E-Sport · MRS S01</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =============================================
+       JAVASCRIPT
+  ============================================= -->
+  <script>
+    /* ─── CURSEUR PERSONNALISÉ ─── */
+    const cursor = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+    });
+    // Agrandissement sur éléments interactifs
+    document.querySelectorAll('a, button, .feature-item, .format-card, .driver-card, .race-item, .channel').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+    });
+
+    /* ─── NAVBAR SCROLL ─── */
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    }, { passive: true });
+
+    /* ─── BURGER MENU MOBILE ─── */
+    const burger   = document.getElementById('burger');
+    const navLinks = document.getElementById('navLinks');
+    burger.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+    });
+    // Fermer le menu en cliquant un lien
+    navLinks.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => navLinks.classList.remove('open'));
+    });
+
+    /* ─── SCROLL REVEAL (Intersection Observer) ─── */
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer  = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target); // une seule fois
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach(el => observer.observe(el));
+
+    /* ─── COMPTEUR ANIMÉ (hero stats) ─── */
+    function animateCounter(el, target, suffix = '') {
+      let start = 0;
+      const duration = 1800;
+      const step = (timestamp) => {
+        if (!start) start = timestamp;
+        const progress = Math.min((timestamp - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+        el.textContent = Math.floor(eased * target) + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    /* Lancer les compteurs quand la section est visible */
+    const heroSection = document.getElementById('hero');
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          // Les spans à l'intérieur des hero-stat-num
+          document.querySelectorAll('.hero-stat-num').forEach(el => {
+            const raw = parseInt(el.textContent);
+            if (!isNaN(raw)) animateCounter(el, raw);
+          });
+          counterObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .5 });
+    counterObserver.observe(heroSection);
+
+    /* ─── BARRE DE POINTS (animation différée) ─── */
+    // Les barres s'animent à 0 par défaut, puis passent à leur valeur cible
+    // via la propriété width définie inline sur .pts-fill
+    // On utilise un observer sur la section standings
+    const standingsSection = document.getElementById('standings');
+    const barsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          document.querySelectorAll('.pts-fill').forEach(bar => {
+            const target = bar.style.width;
+            bar.style.width = '0';
+            // Petit délai pour laisser le DOM rendre la largeur 0
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                bar.style.width = target;
+              });
+            });
+          });
+          barsObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .1 });
+    barsObserver.observe(standingsSection);
+
+    /* ─── PARALLAXE LÉGÈRE SUR LE HERO ─── */
+    window.addEventListener('scroll', () => {
+      const scrollY = window.scrollY;
+      const heroTitle = document.querySelector('.hero-title');
+      if (heroTitle && scrollY < window.innerHeight) {
+        heroTitle.style.transform = `translateY(${scrollY * 0.18}px)`;
+      }
+    }, { passive: true });
+  </script>
+</body>
+</html>
